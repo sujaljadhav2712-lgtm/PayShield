@@ -1,0 +1,13 @@
+{
+  "name": "payshield",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayShield - Full-Stack FinTech Payment Gateway & Fraud Detection Platform",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "test:backend": "npm --prefix backend test",
+    "build:frontend": "npm --prefix frontend run build",
+    "seed": "npm --prefix backend run seed"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "PayShield Simulated Payment Gateway API v1",
+    "_postman_id": "8e3b7a2c-5123-4b9c-9a3f-payshieldv1",
+    "description": "Postman-compatible collection for PayShield FinTech Simulated Payment Gateway & Fraud Detection Platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "apiKey", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Merchant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Merchant\",\n  \"email\": \"alex.merchant@example.com\",\n  \"password\": \"PayShield@123\",\n  \"role\": \"merchant\",\n  \"businessName\": \"Alex Digital Goods\",\n  \"businessType\": \"saas\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Seeded Merchant)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"merchant@payshield.dev\",\n  \"password\": \"PayShield@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments & Refunds",
+      "item": [
+        {
+          "name": "Create Payment Order (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pm-order-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 15000,\n  \"currency\": \"USD\",\n  \"description\": \"Annual Pro Subscription\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/orders"
+          }
+        },
+        {
+          "name": "Process Simulated Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pm-process-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethod\": \"CARD_SIM\",\n  \"cardLast4\": \"4242\",\n  \"simulationOutcome\": \"AUTO_SUCCESS\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/orders/{{orderId}}/process"
+          }
+        },
+        {
+          "name": "Issue Partial Refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pm-refund-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000,\n  \"reason\": \"Partial adjustment\"\n}"
+            },
+            "url": "{{baseUrl}}/refunds/{{orderId}}"
+          }
+        },
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/payments/transactions?page=1&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fraud, Webhooks & Reconciliation",
+      "item": [
+        {
+          "name": "List Fraud Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/fraud/alerts"
+          }
+        },
+        {
+          "name": "Register Webhook Endpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://httpbin.org/post\",\n  \"description\": \"Test Webhook\",\n  \"subscribedEvents\": [\"payment.succeeded\", \"refund.succeeded\"]\n}"
+            },
+            "url": "{{baseUrl}}/webhooks/endpoints"
+          }
+        },
+        {
+          "name": "Run Reconciliation (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Scheduled parity check\"\n}"
+            },
+            "url": "{{baseUrl}}/reconciliation/run"
+          }
+        }
+      ]
+    }
+  ]
+}
